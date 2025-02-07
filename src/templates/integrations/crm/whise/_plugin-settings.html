@@ -1,0 +1,35 @@
+{% import '_includes/forms' as forms %}
+{% import 'verbb-base/_macros' as macros %}
+
+{% set instructions %}
+### Step 1. Connect to the {name} CRM
+1. You can obtain your bearer token in one of two ways:
+   - Go to <a href="https://api.whise.eu/WebsiteDesigner.html#section/Statuses/Status-'Pending'" target="_blank">Marketplace > Dashboard > Activations</a>
+   - Or make an authentication call using your credentials via the <a href="https://api.whise.eu/WebsiteDesigner.html#tag/Token/operation/Token_GetToken" target="_blank">Authentication API</a>
+2. Copy your bearer token into the field below.
+
+### Step 2. Test Connection
+1. Save this integration.
+1. Click on the **Refresh** button in the right-hand sidebar.
+{% endset %}
+
+<div class="fui-settings-block">
+    {{ instructions | t('formie', { name: integration.displayName() }) | md }}
+</div>
+
+{% if not craft.app.config.general.allowAdminChanges %}
+    <span class="warning with-icon">
+        {{ 'Integration settings can only be editable on an environment with `allowAdminChanges` enabled.' | t('formie') | md(inlineOnly=true) }}
+    </span>
+{% endif %}
+
+{{ forms.autosuggestField({
+    label: 'Bearer Token' | t('formie'),
+    instructions: 'Enter your Bearer Token here.' | t('formie', { name: integration.displayName() }),
+    name: 'bearerToken',
+    required: true,
+    suggestEnvVars: true,
+    value: integration.settings.bearerToken ?? '',
+    warning: macros.configWarning('bearerToken', 'formie'),
+    errors: integration.getErrors('bearerToken'),
+}) }}
